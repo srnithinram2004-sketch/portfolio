@@ -171,9 +171,53 @@ footer{margin-top:4rem;border-top:1px solid var(--line);padding-block:2rem 5.5re
 }
 @media (max-width:30rem){.actions .btn{width:100%}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---------- vibrant + 3D layer ---------- */
+:root{--c1:#6a35ff;--c2:#e0218a;--c3:#d9540b;--grad:linear-gradient(100deg,var(--c1),var(--c2),var(--c3))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#8f7bff;--c2:#ff5cb8;--c3:#ffb13d}}
+:root[data-theme="dark"]{--c1:#8f7bff;--c2:#ff5cb8;--c3:#ffb13d}
+body{position:relative;isolation:isolate}
+.hero{overflow-x:clip;overflow-clip-margin:1.25rem}
+html{overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(60rem 40rem at 90% -5%,color-mix(in srgb,var(--c2) 24%,transparent),transparent 65%),radial-gradient(55rem 40rem at -10% 40%,color-mix(in srgb,var(--c1) 24%,transparent),transparent 65%),radial-gradient(50rem 35rem at 80% 110%,color-mix(in srgb,var(--c3) 22%,transparent),transparent 65%)}
+#flow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity .4s}
+header{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+h1,h2{width:fit-content;max-width:100%;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{background-size:200% 100%;animation:shift 6s ease-in-out infinite alternate;padding-bottom:.08em}
+@keyframes shift{to{background-position:100% 0}}
+.role{color:var(--c2)}
+.btn{border:0;background:var(--grad);color:#fff;box-shadow:0 10px 26px -10px var(--c2);transition:translate .2s,box-shadow .2s}
+.btn:hover{translate:0 -3px;box-shadow:0 16px 30px -10px var(--c2)}
+:root[data-theme="dark"] .btn{color:#14101f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#14101f}}
+.btn.alt,:root[data-theme="dark"] .btn.alt{background:transparent;color:var(--text);box-shadow:inset 0 0 0 2px var(--c1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.alt{color:var(--text)}}
+.card,.stats li{background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card{position:relative;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s,box-shadow .2s,opacity .7s,translate .7s,rotate .7s}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.55}
+.card:hover{box-shadow:0 24px 40px -22px var(--c1)}
+.tags li{background:color-mix(in srgb,var(--c1) 12%,transparent);border-color:color-mix(in srgb,var(--c1) 40%,transparent)}
+.stats b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stage{justify-self:center;width:min(100%,20rem);perspective:900px}
+.orb{position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-10deg));transition:transform .25s}
+.orb .portrait{position:relative;width:100%;border:0;box-shadow:0 30px 60px -25px var(--c1)}
+.orb::before,.orb::after{content:"";position:absolute;inset:0;border-radius:999px 999px 1.25rem 1.25rem;background:var(--grad)}
+.orb::before{transform:translate3d(1.1rem,1.1rem,-60px);opacity:.75}
+.orb::after{transform:translate3d(-1.1rem,-.8rem,-120px);opacity:.35}
+.chip{position:absolute;z-index:1;padding:.35rem .85rem;border-radius:999px;background:var(--surface);color:var(--text);font-weight:600;font-size:.82rem;box-shadow:0 12px 24px -10px var(--c1);transform:translateZ(70px);animation:bob 4s ease-in-out infinite alternate}
+.chip:nth-of-type(1){top:22%;left:-1.25rem}
+.chip:nth-of-type(2){top:52%;right:-1.25rem;animation-delay:-1.5s}
+.chip:nth-of-type(3){bottom:8%;left:-.5rem;animation-delay:-3s}
+@keyframes bob{to{translate:0 -12px}}
+.anim .hide{opacity:0;translate:0 48px;rotate:x 22deg}
+@media (max-width:52rem){
+  .stage{order:-1;width:min(58%,14rem);margin-top:.5rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="flow" aria-hidden="true"></canvas>
 <header>
   <div class="wrap bar">
     <a class="brand" href="#top">Nithinram Ramasamy</a>
@@ -192,7 +236,10 @@ footer{margin-top:4rem;border-top:1px solid var(--line);padding-block:2rem 5.5re
       <p class="lead">Working across Windows Server, Active Directory and Azure, with a full-stack developer's instinct for building things — from PowerShell automation to Python, PHP and JavaScript projects.</p>
       <div class="actions"><a class="btn" href="#contact">Send a message</a><a class="btn alt" href="#projects">View projects</a></div>
     </div>
-    <img class="portrait" src="profile.jpg" alt="Nithinram Ramasamy">
+    <div class="stage"><div class="orb" id="orb">
+      <img class="portrait" src="profile.jpg" alt="Nithinram Ramasamy">
+      <span class="chip">Azure</span><span class="chip">Python</span><span class="chip">PowerShell</span>
+    </div></div>
   </section>
 
   <ul class="stats">
@@ -299,6 +346,73 @@ document.getElementById('theme-btn').addEventListener('click', () => {
   root.dataset.theme = dark ? 'light' : 'dark';
   try{ localStorage.setItem('theme', root.dataset.theme); }catch(e){}
 });
+
+/* ---------- 3D flowing wave ---------- */
+(function(){
+  const cv = document.getElementById('flow'), ctx = cv.getContext('2d');
+  if(!ctx) return;
+  let w, h, cols, rows, mx = 0, frame = 0;
+  function size(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = w < 700 ? 30 : 64; rows = w < 700 ? 14 : 22;
+  }
+  function draw(ms){
+    const t = ms / 1000;
+    ctx.clearRect(0, 0, w, h);
+    const span = Math.max(w * 1.5, 900);
+    for(let r = rows - 1; r >= 0; r--){
+      const depth = r / (rows - 1);
+      const scale = 420 / (420 + depth * 900);
+      ctx.beginPath();
+      const dots = [];
+      for(let c = 0; c <= cols; c++){
+        const u = c / cols;
+        const wave = Math.sin(u * 9 + t * 1.1 + depth * 4) * 46 + Math.cos(u * 4 - t * .7 + depth * 9) * 34;
+        const x = w / 2 + ((u - .5) * span + mx * 120 * depth) * scale;
+        const y = h * (w < 700 ? .72 : .6) + (h * (w < 700 ? .24 : .34) + wave) * scale;
+        c ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        dots.push([x, y]);
+      }
+      const hue = (255 + depth * 150 + t * 8) % 360;
+      ctx.strokeStyle = ctx.fillStyle = `hsl(${hue} 90% 60% / ${(w < 700 ? .55 : .75) - depth * .4})`;
+      ctx.lineWidth = 1.6 * scale;
+      ctx.stroke();
+      for(const [x, y] of dots) ctx.fillRect(x - 2 * scale, y - 2 * scale, 4 * scale, 4 * scale);
+    }
+  }
+  function loop(ms){ draw(ms); frame = requestAnimationFrame(loop); }
+  function start(){ cancelAnimationFrame(frame); prefersReduced ? draw(0) : frame = requestAnimationFrame(loop); }
+  addEventListener('resize', () => { size(); start(); });
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; }, { passive: true });
+  // keep text readable: fade the wave once past the hero
+  addEventListener('scroll', () => { cv.style.opacity = scrollY > innerHeight * .6 ? .35 : 1; }, { passive: true });
+  size(); start();
+})();
+
+/* ---------- 3D tilt and scroll flow ---------- */
+if(!prefersReduced){
+  function tilt(area, target, max, baseX, baseY){
+    area.addEventListener('pointermove', e => {
+      if(e.pointerType !== 'mouse') return;
+      const b = area.getBoundingClientRect();
+      target.style.setProperty('--rx', (baseX - ((e.clientY - b.top) / b.height - .5) * max) + 'deg');
+      target.style.setProperty('--ry', (baseY + ((e.clientX - b.left) / b.width - .5) * max) + 'deg');
+    });
+    area.addEventListener('pointerleave', () => { target.style.removeProperty('--rx'); target.style.removeProperty('--ry'); });
+  }
+  tilt(document.querySelector('.hero'), document.getElementById('orb'), 26, 4, -6);
+  document.querySelectorAll('.grid .card, .timeline .card').forEach(c => tilt(c, c, c.closest('.timeline') ? 4 : 10, 0, 0));
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.remove('hide'); io.unobserve(e.target); }
+    }), { threshold: .12 });
+    document.documentElement.classList.add('anim');
+    document.querySelectorAll('.card').forEach(c => { c.classList.add('hide'); io.observe(c); });
+  }
+}
 
 /* ---------- contact form ---------- */
 const form = document.getElementById('contact-form');
