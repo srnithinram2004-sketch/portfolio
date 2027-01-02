@@ -1,0 +1,20 @@
+# dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# local data and logs
+.data/
+uploads/
+*.log
+*.pid
+.DS_Store
+.vercel/
