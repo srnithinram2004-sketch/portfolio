@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: campus-recruitment-system-api
+    runtime: node
+    plan: free
+    branch: main
+    # Deploy pushes to main only after the GitHub Actions checks pass.
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev -w server && npm run build -w server
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
